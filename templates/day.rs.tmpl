@@ -1,28 +1,42 @@
+//! Advent of Code 2026, __DAY__.
 use std::env;
 
 const INPUT: &str = include_str!("../../inputs/__DAY__.txt");
 
+/// Parses one `i64` from each line in the given input.
+///
+/// Empty lines and invalid integers are not supported.
+///
+/// # Panics
+///
+/// Panics if a line cannot be parsed as an `i64`.
 fn parse(input: &str) -> Vec<i64> {
     input.lines().map(|l| l.trim().parse().unwrap()).collect()
 }
 
+/// Solves the first part of the __DAY__ puzzle.
 fn part1(input: &str) -> i64 {
     let _ = parse(input);
     todo!()
 }
 
+/// Solves the second part of the __DAY__ puzzle.
 fn part2(input: &str) -> i64 {
     let _ = parse(input);
     todo!()
 }
 
+/// Executes our puzzle cli.
 fn main() {
     match env::args().nth(1).as_deref() {
         Some("1") => println!("{}", part1(INPUT)),
         Some("2") => println!("{}", part2(INPUT)),
-        _ => {
+        None => {
             println!("part 1: {}", part1(INPUT));
             println!("part 2: {}", part2(INPUT));
+        }
+        Some(invalid_input) => {
+            println!("invalid input: {invalid_input:?}. Options are: 1, 2, or empty.");
         }
     }
 }

@@ -1,6 +1,6 @@
-//! Advent of Code 2026, day 1.
+//! Advent of Code 2026, day-01.
 
-use std::{cmp::Reverse, collections::HashMap, env};
+use std::{cmp::Reverse, collections::HashMap, env, ops::AddAssign};
 
 const INPUT: &str = include_str!("../../inputs/day-01.txt");
 
@@ -31,7 +31,7 @@ fn product_first_n_keys(n: usize, entries: &[(i64, usize)]) -> i64 {
     entries.iter().take(n).map(|&(key, _)| key).product()
 }
 
-/// Solves the first part of the Day 1 puzzle.
+/// Solves the first part of the day-01 puzzle.
 fn part1(input: &str) -> i64 {
     let mut entries = frequencies(parse(input));
 
@@ -44,7 +44,7 @@ fn part1(input: &str) -> i64 {
     product_first_n_keys(3, &entries)
 }
 
-/// Solves the second part of the Day 1 puzzle.
+/// Solves the second part of the day-01 puzzle.
 fn part2(input: &str) -> i64 {
     let mut entries = frequencies(parse(input));
 
