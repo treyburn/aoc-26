@@ -20,7 +20,7 @@ fn frequencies(input: Vec<i64>) -> Vec<(i64, usize)> {
     let mut counts = HashMap::new();
 
     for value in input {
-        *counts.entry(value).or_insert(0) += 1;
+        counts.entry(value).or_insert(0).add_assign(1);
     }
 
     counts.into_iter().collect()
