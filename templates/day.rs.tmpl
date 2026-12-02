@@ -1,0 +1,46 @@
+use std::env;
+
+const INPUT: &str = include_str!("../../inputs/__DAY__.txt");
+
+fn parse(input: &str) -> Vec<i64> {
+    input.lines().map(|l| l.trim().parse().unwrap()).collect()
+}
+
+fn part1(input: &str) -> i64 {
+    let _ = parse(input);
+    todo!()
+}
+
+fn part2(input: &str) -> i64 {
+    let _ = parse(input);
+    todo!()
+}
+
+fn main() {
+    match env::args().nth(1).as_deref() {
+        Some("1") => println!("{}", part1(INPUT)),
+        Some("2") => println!("{}", part2(INPUT)),
+        _ => {
+            println!("part 1: {}", part1(INPUT));
+            println!("part 2: {}", part2(INPUT));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = "\
+...paste puzzle sample...";
+
+    #[test]
+    fn part1_sample() {
+        assert_eq!(part1(SAMPLE), 0);
+    }
+
+    #[test]
+    fn part2_sample() {
+        assert_eq!(part2(SAMPLE), 0);
+    }
+}
