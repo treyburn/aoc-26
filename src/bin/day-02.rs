@@ -14,7 +14,7 @@ enum Color {
     Violet = 5,
 }
 
-/// TryFrom allows for converting a char into a Color value, if possible.
+/// `TryFrom` allows for converting a char into a Color value, if possible.
 impl TryFrom<char> for Color {
     type Error = String;
 
@@ -37,13 +37,13 @@ impl Color {
         self as i32
     }
 
-    // returns the distance value from the current to the next location, wrapping around if necessary.
+    /// returns the distance value from the current to the next location, wrapping around if necessary.
     fn distance_to_next(self, next: Color) -> i32 {
         let result = next.value() - self.value();
         if result <= 0 { result + 6 } else { result }
     }
 
-    // returns the color farthest away via wrapping.
+    /// returns the color farthest away via wrapping.
     fn farthest_neighbor(self) -> Color {
         match self {
             Color::Red => Color::Violet,
@@ -94,11 +94,11 @@ fn measure_distance(input: Vec<Color>) -> i32 {
 }
 
 /// sorts the input color coordinates into a distance maximizing order.
-fn sort_max_distance(input: Vec<Color>) -> Vec<Color> {
+fn sort_for_max_distance(input: Vec<Color>) -> Vec<Color> {
     // destructure the input into a frequency map
     let mut counts = frequencies(input);
     let mut current: Color = Color::Red;
-    let mut steps: Vec<Color> = Vec::new();
+    let mut steps: Vec<Color> = Vec::with_capacity(counts.len());
     // then re-build the order using current (wrapping) then on to farthest neighbor (if present)
     while !counts.is_empty() {
         let count = counts.remove(&current).unwrap_or(0usize);
@@ -117,7 +117,7 @@ fn part1(input: &str) -> i32 {
 /// Solves the second part of the day-02 puzzle.
 fn part2(input: &str) -> i32 {
     let steps = parse(input);
-    let steps = sort_max_distance(steps);
+    let steps = sort_for_max_distance(steps);
     measure_distance(steps)
 }
 
@@ -173,11 +173,11 @@ mod tests {
         const SAMPLE_2: &str = "groovyyoyo";
         const SAMPLE_3: &str = "roygbvroygbvroygbv";
 
-        assert_eq!(sort_max_distance(parse(SAMPLE_0)), parse("rrbbyy"));
-        assert_eq!(sort_max_distance(parse(SAMPLE_1)), parse("rvvvbg"));
-        assert_eq!(sort_max_distance(parse(SAMPLE_2)), parse("rvgyyyoooo"));
+        assert_eq!(sort_for_max_distance(parse(SAMPLE_0)), parse("rrbbyy"));
+        assert_eq!(sort_for_max_distance(parse(SAMPLE_1)), parse("rvvvbg"));
+        assert_eq!(sort_for_max_distance(parse(SAMPLE_2)), parse("rvgyyyoooo"));
         assert_eq!(
-            sort_max_distance(parse(SAMPLE_3)),
+            sort_for_max_distance(parse(SAMPLE_3)),
             parse("rrrvvvbbbgggyyyooo")
         );
     }
