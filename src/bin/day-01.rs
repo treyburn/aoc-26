@@ -49,7 +49,7 @@ fn part2(input: &str) -> i64 {
     let mut entries = frequencies(parse(input));
 
     // same as logic as in part1, just in ascending order rather than descending
-    entries.sort_by_key(|&(key, count)| (count, key));
+    entries.sort_unstable_by_key(|&(key, count)| (count, key));
 
     product_first_n_keys(3, &entries)
 }
