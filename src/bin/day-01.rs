@@ -1,57 +1,70 @@
+//! Advent of Code 2026, day 1.
+
 use std::{cmp::Reverse, collections::HashMap, env};
 
 const INPUT: &str = include_str!("../../inputs/day-01.txt");
 
+/// Parses one `i64` from each line in the given input.
+///
+/// Empty lines and invalid integers are not supported.
+///
+/// # Panics
+///
+/// Panics if a line cannot be parsed as an `i64`.
 fn parse(input: &str) -> Vec<i64> {
     input.lines().map(|l| l.trim().parse().unwrap()).collect()
 }
 
-fn map_as_frequency(input: &str) -> Vec<(i64, i32)> {
-    let input = parse(input);
-    let counts = input.into_iter().fold(HashMap::new(), |mut acc, value| {
-        *acc.entry(value).or_insert(0) += 1;
-        acc
-    });
+/// Counts the frequncies of each unique value in the input.
+fn frequencies(input: Vec<i64>) -> Vec<(i64, usize)> {
+    let mut counts = HashMap::new();
 
-    let entries: Vec<(i64, i32)> = counts.into_iter().collect();
-    entries
+    for value in input {
+        *counts.entry(value).or_insert(0) += 1;
+    }
+
+    counts.into_iter().collect()
 }
 
-fn accumulate(input: Vec<(i64, i32)>) -> i64 {
-    let top: Vec<i64> = input.into_iter().take(3).map(|entry| entry.0).collect();
-
-    let output: i64 = top.into_iter().fold(1, |mut acc, key| {
-        acc *= key;
-        acc
-    });
-    output
+/// Takes the first N keys and returns their combined product.
+fn product_first_n_keys(n: usize, entries: &[(i64, usize)]) -> i64 {
+    entries.iter().take(n).map(|&(key, _)| key).product()
 }
 
+/// Solves the first part of the Day 1 puzzle.
 fn part1(input: &str) -> i64 {
-    let mut entries = map_as_frequency(input);
+    let mut entries = frequencies(parse(input));
 
-    entries.sort_by_key(|entry| Reverse(entry.1));
+    // sort_unstable is faster by not preserving initial order for equal values.
+    // this is fine for our purposes because we instead enforce ordering for equal
+    // values by unique key as a secondary sort. this is necessary because
+    // a hashmap has a non-deterministic order.
+    entries.sort_unstable_by_key(|&(key, count)| (Reverse(count), key));
 
-    let output = accumulate(entries);
-    output
+    product_first_n_keys(3, &entries)
 }
 
+/// Solves the second part of the Day 1 puzzle.
 fn part2(input: &str) -> i64 {
-    let mut entries = map_as_frequency(input);
+    let mut entries = frequencies(parse(input));
 
-    entries.sort_by_key(|entry| entry.1);
+    // same as logic as in part1, just in ascending order rather than descending
+    entries.sort_by_key(|&(key, count)| (count, key));
 
-    let output = accumulate(entries);
-    output
+    product_first_n_keys(3, &entries)
 }
 
+/// Executes our puzzle cli.
 fn main() {
     match env::args().nth(1).as_deref() {
         Some("1") => println!("{}", part1(INPUT)),
         Some("2") => println!("{}", part2(INPUT)),
-        _ => {
+        None => {
             println!("part 1: {}", part1(INPUT));
             println!("part 2: {}", part2(INPUT));
+        }
+        Some(invalid_input) => {
+            println!("invalid input: {invalid_input:?}. Options are: 1, 2, or empty.");
         }
     }
 }
@@ -86,11 +99,11 @@ mod tests {
 
     #[test]
     fn part1_sample() {
-        assert_eq!(part1(SAMPLE), 186276);
+        assert_eq!(part1(SAMPLE), 186_276);
     }
 
     #[test]
     fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 193050);
+        assert_eq!(part2(SAMPLE), 193_050);
     }
 }
