@@ -12,19 +12,19 @@ type Rows = BTreeMap<usize, Col>;
 
 struct Map2D {
     store: Rows,
-    length: usize,
+    size: usize,
 }
 
 impl Map2D {
-    fn new() -> Map2D {
-        Map2D {
+    fn new() -> Self {
+        Self {
             store: BTreeMap::new(),
-            length: 0,
+            size: 0,
         }
     }
 
-    fn with_length(&mut self, len: usize) {
-        self.length = len;
+    fn with_size(&mut self, s: usize) {
+        self.size = s;
     }
 
     fn insert(&mut self, row: usize, col: usize) {
@@ -35,7 +35,7 @@ impl Map2D {
         self.store.get(&row)
     }
 
-    fn check_occupied(&self, row: usize, col: usize) -> bool {
+    fn contains(&self, row: usize, col: usize) -> bool {
         self.store.get(&row).is_some_and(|cols| cols.contains(&col))
     }
 
@@ -43,8 +43,8 @@ impl Map2D {
         self.store.iter()
     }
 
-    fn len(&self) -> usize {
-        self.length
+    fn size(&self) -> usize {
+        self.size
     }
 }
 
@@ -82,14 +82,14 @@ fn parse(input: &str) -> Map2D {
     // asserts that out input was in fact a square
     assert_eq!(max_x, max_y);
 
-    map.with_length(max_x);
+    map.with_size(max_x);
     map
 }
 
 /// Solves the first part of the day-03 puzzle.
-fn part1(input: &str) -> i64 {
+fn part1(input: &str) -> usize {
     let map = parse(input);
-    let mut count: i64 = 0;
+    let mut count: usize = 0;
     // first we iterate over the rows
     for (top_row, cols) in map.iter() {
         // then we iterate over the left position
@@ -100,8 +100,8 @@ fn part1(input: &str) -> i64 {
                 // then we calcualte the diff between right and left as we must use the same diff between top and bottom
                 let col_diff = right_col - left_col;
                 // we already know top_left and top_right are occuped - so just need to check for bottom_left and bottom_right
-                if map.check_occupied(top_row + col_diff, *left_col)
-                    && map.check_occupied(top_row + col_diff, *right_col)
+                if map.contains(top_row + col_diff, *left_col)
+                    && map.contains(top_row + col_diff, *right_col)
                 {
                     count += 1;
                 }
@@ -112,9 +112,9 @@ fn part1(input: &str) -> i64 {
 }
 
 /// Solves the second part of the day-03 puzzle.
-fn part2(input: &str) -> i64 {
+fn part2(input: &str) -> usize {
     let map = parse(input);
-    let mut count: i64 = 0;
+    let mut count: usize = 0;
     // first we iterate over the rows
     for (top_row, cols) in map.iter() {
         // then we iterate over the left position
@@ -125,7 +125,7 @@ fn part2(input: &str) -> i64 {
             // so we need to figure out how much skew we will handle
             // and collect rows from there to get the top_right
             let mut skew = 0usize;
-            let max_skew = max(*left_col, map.len() - left_col);
+            let max_skew = max(*left_col, map.size() - left_col);
             while skew <= max_skew {
                 // we need to apply our skew now to get the skewed row. on iteration 0 this is the same row as top_row.
                 let Some(row) = map.get_row(*top_row + skew) else {
@@ -146,10 +146,10 @@ fn part2(input: &str) -> i64 {
                         break;
                     }
 
-                    if map.check_occupied(top_row + col_diff, left_col - skew)
+                    if map.contains(top_row + col_diff, left_col - skew)
                         && map
                             // we need to add the skew because our bottom right corner is farther down
-                            .check_occupied(top_row + col_diff + skew, right_col - skew)
+                            .contains(top_row + col_diff + skew, right_col - skew)
                     {
                         count += 1;
                     }
