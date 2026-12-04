@@ -34,7 +34,7 @@ check day-XX:
 
 # Test one day: just test day-05
 test day-XX:
-    cargo test --bin {{day-XX}}
+    cargo nextest run --bin {{day-XX}}
 
 # Runs Clippy with warnings enabled: just lint
 lint:
