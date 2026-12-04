@@ -10,7 +10,6 @@ const INPUT: &str = include_str!("../../inputs/day-03.txt");
 type Col = BTreeSet<usize>;
 type Rows = BTreeMap<usize, Col>;
 
-#[derive(Clone)]
 struct Map2D {
     store: Rows,
     length: usize,
@@ -25,36 +24,32 @@ impl Map2D {
     }
 
     fn with_length(&mut self, len: usize) {
-        self.length = len
+        self.length = len;
     }
 
     fn insert(&mut self, row: usize, col: usize) {
-        self.store.entry(row).or_insert(BTreeSet::new()).insert(col);
+        self.store.entry(row).or_default().insert(col);
     }
 
-    fn get_row(&self, row: usize) -> Option<Col> {
-        self.store.get(&row).cloned()
+    fn get_row(&self, row: usize) -> Option<&Col> {
+        self.store.get(&row)
     }
 
-    fn check_occupied(self, row: usize, col: usize) -> bool {
-        let row = self.store.get(&row);
-        match row {
-            Some(row) => row.get(&col).is_some(),
-            None => false,
-        }
+    fn check_occupied(&self, row: usize, col: usize) -> bool {
+        self.store.get(&row).is_some_and(|cols| cols.contains(&col))
     }
 
     fn iter(&self) -> btree_map::Iter<'_, usize, Col> {
         self.store.iter()
     }
 
-    fn len(self) -> usize {
+    fn len(&self) -> usize {
         self.length
     }
 }
 
 /// Iterates over each character in each line and stores the
-/// index locations of any '#' characters in the Map2D.
+/// index locations of any '#' characters in the `Map2D`.
 ///
 /// Empty lines are not supported.
 ///
@@ -71,7 +66,7 @@ fn parse(input: &str) -> Map2D {
         max_x += 1;
         // handles first row iteration
         if max_y == 0 {
-            max_y = current_y
+            max_y = current_y;
         }
         // safe even on first iteration
         assert_eq!(max_y, current_y);
@@ -105,10 +100,10 @@ fn part1(input: &str) -> i64 {
                 // then we calcualte the diff between right and left as we must use the same diff between top and bottom
                 let col_diff = right_col - left_col;
                 // we already know top_left and top_right are occuped - so just need to check for bottom_left and bottom_right
-                if map.clone().check_occupied(top_row + col_diff, *left_col)
-                    && map.clone().check_occupied(top_row + col_diff, *right_col)
+                if map.check_occupied(top_row + col_diff, *left_col)
+                    && map.check_occupied(top_row + col_diff, *right_col)
                 {
-                    count += 1
+                    count += 1;
                 }
             }
         }
@@ -123,14 +118,14 @@ fn part2(input: &str) -> i64 {
     // first we iterate over the rows
     for (top_row, cols) in map.iter() {
         // then we iterate over the left position
-        for left_col in cols.iter() {
+        for left_col in cols {
             // at this point - we know the top_left position
             // now we need to determine the top_right position
             // which may be skewed, but may also not be skewed.
             // so we need to figure out how much skew we will handle
             // and collect rows from there to get the top_right
             let mut skew = 0usize;
-            let max_skew = max(*left_col, map.clone().len() - left_col);
+            let max_skew = max(*left_col, map.len() - left_col);
             while skew <= max_skew {
                 // we need to apply our skew now to get the skewed row. on iteration 0 this is the same row as top_row.
                 let Some(row) = map.get_row(*top_row + skew) else {
@@ -151,18 +146,15 @@ fn part2(input: &str) -> i64 {
                         break;
                     }
 
-                    if map
-                        .clone()
-                        .check_occupied(top_row + col_diff, left_col - skew)
+                    if map.check_occupied(top_row + col_diff, left_col - skew)
                         && map
-                            .clone()
                             // we need to add the skew because our bottom right corner is farther down
                             .check_occupied(top_row + col_diff + skew, right_col - skew)
                     {
-                        count += 1
+                        count += 1;
                     }
                 }
-                skew += 1
+                skew += 1;
             }
         }
     }
