@@ -7,9 +7,11 @@ use std::{
 
 const INPUT: &str = include_str!("../../inputs/day-03.txt");
 
+// `Cols` and `Rows` are just aliases for our BTree's for legibility
 type Col = BTreeSet<usize>;
 type Rows = BTreeMap<usize, Col>;
 
+/// `Map2D` is a sparse map built off an BTree for iteration ordering gurantees
 struct Map2D {
     store: Rows,
     size: usize,
@@ -23,26 +25,32 @@ impl Map2D {
         }
     }
 
+    /// `with_size` allows for setting the overall size of the map. Used when handling skew.
     fn with_size(&mut self, s: usize) {
         self.size = s;
     }
 
+    /// insert an entry given the row and col position.
     fn insert(&mut self, row: usize, col: usize) {
         self.store.entry(row).or_default().insert(col);
     }
 
+    /// retrieve the column entries associated with a row position.
     fn get_row(&self, row: usize) -> Option<&Col> {
         self.store.get(&row)
     }
 
+    /// containment check for a given row, col pair.
     fn contains(&self, row: usize, col: usize) -> bool {
         self.store.get(&row).is_some_and(|cols| cols.contains(&col))
     }
 
+    /// allows for iteration of the rows in the sparse map.
     fn iter(&self) -> btree_map::Iter<'_, usize, Col> {
         self.store.iter()
     }
 
+    /// reads the input size of the map.
     fn size(&self) -> usize {
         self.size
     }
