@@ -1,5 +1,4 @@
 //! Advent of Code 2026, day-01.
-
 use std::{cmp::Reverse, collections::HashMap, env, ops::AddAssign};
 
 const INPUT: &str = include_str!("../../inputs/day-01.txt");
@@ -27,7 +26,7 @@ fn frequencies(input: Vec<i64>) -> Vec<(i64, usize)> {
 }
 
 /// Takes the first N keys and returns their combined product.
-fn product_first_n_keys(n: usize, entries: &[(i64, usize)]) -> i64 {
+fn product_of_first_n_keys(n: usize, entries: &[(i64, usize)]) -> i64 {
     entries.iter().take(n).map(|&(key, _)| key).product()
 }
 
@@ -41,7 +40,7 @@ fn part1(input: &str) -> i64 {
     // a hashmap has a non-deterministic order.
     entries.sort_unstable_by_key(|&(key, count)| (Reverse(count), key));
 
-    product_first_n_keys(3, &entries)
+    product_of_first_n_keys(3, &entries)
 }
 
 /// Solves the second part of the day-01 puzzle.
@@ -51,7 +50,7 @@ fn part2(input: &str) -> i64 {
     // same as logic as in part1, just in ascending order rather than descending
     entries.sort_unstable_by_key(|&(key, count)| (count, key));
 
-    product_first_n_keys(3, &entries)
+    product_of_first_n_keys(3, &entries)
 }
 
 /// Executes our puzzle cli.
