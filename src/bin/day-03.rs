@@ -11,7 +11,7 @@ const INPUT: &str = include_str!("../../inputs/day-03.txt");
 type Col = BTreeSet<usize>;
 type Rows = BTreeMap<usize, Col>;
 
-/// `Map2D` is a sparse map built off an BTree for iteration ordering gurantees
+/// `Map2D` is a sparse map built off an `BTree` for iteration ordering gurantees
 struct Map2D {
     store: Rows,
     size: usize,
@@ -84,10 +84,7 @@ fn parse(input: &str) -> Map2D {
             match cell {
                 '#' => map.insert(row, col),
                 '.' => {}
-                other => panic!(
-                    "unexpected character {:?} at row {row}, column {col}",
-                    other
-                ),
+                other => panic!("unexpected character {other} at row {row}, column {col}"),
             }
         }
     }
