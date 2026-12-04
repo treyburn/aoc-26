@@ -139,46 +139,32 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
-    #[test]
-    fn part1_samples() {
-        const SAMPLE_0: &str = "obbvb";
-        const SAMPLE_1: &str = "roygbv";
-        const SAMPLE_2: &str = "vbgyor";
-        const SAMPLE_3: &str = "vvvvvv";
-
-        assert_eq!(part1(SAMPLE_0), 16);
-        assert_eq!(part1(SAMPLE_1), 11);
-        assert_eq!(part1(SAMPLE_2), 30);
-        assert_eq!(part1(SAMPLE_3), 35);
+    #[rstest]
+    #[case::sample_0("obbvb", 16)]
+    #[case::sample_1("roygbv", 11)]
+    #[case::sample_2("vbgyor", 30)]
+    #[case::sample_3("vvvvvv", 35)]
+    fn part1_samples(#[case] input: &str, #[case] expected: i32) {
+        assert_eq!(part1(input), expected);
     }
 
-    #[test]
-    fn part2_sample() {
-        const SAMPLE_0: &str = "rybryb";
-        const SAMPLE_1: &str = "vrvbvg";
-        const SAMPLE_2: &str = "groovyyoyo";
-        const SAMPLE_3: &str = "roygbvroygbvroygbv";
-
-        assert_eq!(part2(SAMPLE_0), 32);
-        assert_eq!(part2(SAMPLE_1), 33);
-        assert_eq!(part2(SAMPLE_2), 55);
-        assert_eq!(part2(SAMPLE_3), 103);
+    #[rstest]
+    #[case::sample_0("rybryb", 32)]
+    #[case::sample_1("vrvbvg", 33)]
+    #[case::sample_2("groovyyoyo", 55)]
+    #[case::sample_3("roygbvroygbvroygbv", 103)]
+    fn part2_samples(#[case] input: &str, #[case] expected: i32) {
+        assert_eq!(part2(input), expected);
     }
 
-    #[test]
-    fn part2_sort() {
-        const SAMPLE_0: &str = "rybryb";
-        const SAMPLE_1: &str = "vrvbvg";
-        const SAMPLE_2: &str = "groovyyoyo";
-        const SAMPLE_3: &str = "roygbvroygbvroygbv";
-
-        assert_eq!(sort_for_max_distance(parse(SAMPLE_0)), parse("rrbbyy"));
-        assert_eq!(sort_for_max_distance(parse(SAMPLE_1)), parse("rvvvbg"));
-        assert_eq!(sort_for_max_distance(parse(SAMPLE_2)), parse("rvgyyyoooo"));
-        assert_eq!(
-            sort_for_max_distance(parse(SAMPLE_3)),
-            parse("rrrvvvbbbgggyyyooo")
-        );
+    #[rstest]
+    #[case::sample_0("rybryb", "rrbbyy")]
+    #[case::sample_1("vrvbvg", "rvvvbg")]
+    #[case::sample_2("groovyyoyo", "rvgyyyoooo")]
+    #[case::sample_3("roygbvroygbvroygbv", "rrrvvvbbbgggyyyooo")]
+    fn part2_sort(#[case] input: &str, #[case] expected: &str) {
+        assert_eq!(sort_for_max_distance(parse(input)), parse(expected));
     }
 }

@@ -44,17 +44,20 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
     const SAMPLE: &str = "\
 ...paste puzzle sample...";
 
-    #[test]
-    fn part1_sample() {
-        assert_eq!(part1(SAMPLE), 0);
+    #[rstest]
+    #[case::sample(SAMPLE, 0)]
+    fn part1_samples(#[case] input: &str, #[case] expected: i64) {
+        assert_eq!(part1(input), expected);
     }
 
-    #[test]
-    fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 0);
+    #[rstest]
+    #[case::sample(SAMPLE, 0)]
+    fn part2_samples(#[case] input: &str, #[case] expected: i64) {
+        assert_eq!(part2(input), expected);
     }
 }

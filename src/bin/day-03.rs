@@ -48,41 +48,42 @@ impl Map2D {
     }
 }
 
-/// Iterates over each character in each line and stores the
+/// Iterates over each ascii character in each line and stores the
 /// index locations of any '#' characters in the `Map2D`.
 ///
 /// Empty lines are not supported.
 ///
 /// # Panics
 ///
-/// Panics if the length of every line is not equal to the
-/// length of total lines. IE the input must be a square.
+/// Panics if:
+///   - the input is empty
+///   - contains characters other than '.' or '#'
+///   - the shape of the input is not square (ie len(vertical) == len(horizontal))
 fn parse(input: &str) -> Map2D {
+    let lines: Vec<&str> = input.trim().lines().collect();
+    let size = lines.len();
+
+    assert!(size > 0, "input must contain at least one row");
+
     let mut map = Map2D::new();
-    let mut max_x = 0;
-    let mut max_y = 0;
-    let mut current_y = 0;
-    for (row, line) in input.trim().lines().enumerate() {
-        max_x += 1;
-        // handles first row iteration
-        if max_y == 0 {
-            max_y = current_y;
-        }
-        // safe even on first iteration
-        assert_eq!(max_y, current_y);
-        // reset to 0 for next iteration.
-        current_y = 0;
-        for (col, c) in line.trim().chars().enumerate() {
-            current_y += 1;
-            if c == '#' {
-                map.insert(row, col);
+    map.with_size(size);
+
+    for (row, line) in lines.into_iter().enumerate() {
+        let width = line.len();
+        assert_eq!(width, size, "row {row} has width {width}; expected {size}");
+
+        for (col, cell) in line.chars().enumerate() {
+            match cell {
+                '#' => map.insert(row, col),
+                '.' => {}
+                other => panic!(
+                    "unexpected character {:?} at row {row}, column {col}",
+                    other
+                ),
             }
         }
     }
-    // asserts that out input was in fact a square
-    assert_eq!(max_x, max_y);
 
-    map.with_size(max_x);
     map
 }
 
@@ -179,183 +180,147 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
-    #[test]
-    fn part1_sample() {
-        const SAMPLE_0: &str = "\
-        #...#
-        .....
-        .....
-        .....
-        #...#";
+    const AXIS_ALIGNED: &str = "\
+#...#
+.....
+.....
+.....
+#...#";
 
-        const SAMPLE_1: &str = "\
-        #...#
-        .....
-        .....
-        .....
-        #...#";
+    const UNIT_SQUARE: &str = "\
+.....
+.....
+.##..
+.##..
+.....";
 
-        const SAMPLE_2: &str = "\
-        .....
-        .....
-        .##..
-        .##..
-        .....";
+    const MIXED: &str = "\
+#.###
+.##.#
+##.##
+.#.#.
+.##.#";
 
-        const SAMPLE_3: &str = "\
-        #.###
-        .##.#
-        ##.##
-        .#.#.
-        .##.#";
+    const OUTER_AND_INNER: &str = "\
+#..#
+.##.
+.##.
+#..#";
 
-        const SAMPLE_4: &str = "\
-        #..#
-        .##.
-        .##.
-        #..#";
+    const OUTER_AND_OFFSET_INNER: &str = "\
+#...#
+.....
+..#.#
+.....
+#.#.#";
 
-        const SAMPLE_5: &str = "\
-        #...#
-        .....
-        ..#.#
-        .....
-        #.#.#";
+    const TWO_ON_7X7: &str = "\
+#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#";
 
-        const SAMPLE_6: &str = "\
-        #...#..
-        .......
-        ..#...#
-        .......
-        #...#..
-        .......
-        ..#...#";
+    const IRREGULAR: &str = "\
+.##..
+.##.#
+.....
+#.##.
+..##.";
 
-        const SAMPLE_7: &str = "\
-        .##..
-        .##.#
-        .....
-        #.##.
-        ..##.";
+    const FIVE_ALIGNED: &str = "\
+#.#.#
+.....
+#.#.#
+.....
+#.#.#";
 
-        const SAMPLE_8: &str = "\
-        #.#.#
-        .....
-        #.#.#
-        .....
-        #.#.#";
+    const DENSE_5X5: &str = "\
+#####
+#####
+#####
+#####
+#####";
 
-        const SAMPLE_9: &str = "\
-        #####
-        #####
-        #####
-        #####
-        #####";
+    const DENSE_7X7: &str = "\
+#######
+#######
+#######
+#######
+#######
+#######
+#######";
 
-        const SAMPLE_10: &str = "\
-        #######
-        #######
-        #######
-        #######
-        #######
-        #######
-        #######";
+    const ROTATED_1: &str = "\
+.#...
+....#
+.....
+#....
+...#.";
 
-        const SAMPLE_11: &str = "\
-        #.###
-        .##.#
-        ##.##
-        .#.#.
-        .##.#";
+    const ROTATED_2: &str = "\
+..#..
+.....
+#...#
+.....
+..#..";
 
-        assert_eq!(part1(SAMPLE_0), 1);
-        assert_eq!(part1(SAMPLE_1), 1);
-        assert_eq!(part1(SAMPLE_2), 1);
-        assert_eq!(part1(SAMPLE_3), 1);
-        assert_eq!(part1(SAMPLE_4), 2);
-        assert_eq!(part1(SAMPLE_5), 2);
-        assert_eq!(part1(SAMPLE_6), 2);
-        assert_eq!(part1(SAMPLE_7), 2);
-        assert_eq!(part1(SAMPLE_8), 5);
-        assert_eq!(part1(SAMPLE_9), 30);
-        assert_eq!(part1(SAMPLE_10), 91);
-        assert_eq!(part1(SAMPLE_11), 1);
+    const ROTATED_3: &str = "\
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....";
+
+    const SIX_WITH_ALIGNED_GRID: &str = "\
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#";
+
+    const SIX_ROTATED: &str = "\
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..";
+
+    #[rstest]
+    #[case::axis_aligned(AXIS_ALIGNED, 1)]
+    #[case::unit_square(UNIT_SQUARE, 1)]
+    #[case::mixed(MIXED, 1)]
+    #[case::outer_and_inner(OUTER_AND_INNER, 2)]
+    #[case::outer_and_offset_inner(OUTER_AND_OFFSET_INNER, 2)]
+    #[case::two_on_7x7(TWO_ON_7X7, 2)]
+    #[case::irregular(IRREGULAR, 2)]
+    #[case::five_aligned(FIVE_ALIGNED, 5)]
+    #[case::dense_5x5(DENSE_5X5, 30)]
+    #[case::dense_7x7(DENSE_7X7, 91)]
+    fn part1_samples(#[case] input: &str, #[case] expected: usize) {
+        assert_eq!(part1(input), expected);
     }
 
-    #[test]
-    fn part2_sample() {
-        const SAMPLE_0: &str = "\
-        #...#
-        .....
-        .....
-        .....
-        #...#";
-
-        const SAMPLE_1: &str = "\
-        .#...
-        ....#
-        .....
-        #....
-        ...#.";
-
-        const SAMPLE_2: &str = "\
-        ..#..
-        .....
-        #...#
-        .....
-        ..#..";
-
-        const SAMPLE_3: &str = "\
-        ....#..
-        .......
-        #......
-        .......
-        ......#
-        .......
-        ..#....";
-
-        const SAMPLE_4: &str = "\
-        #..#..#
-        .......
-        .......
-        #..#..#
-        .......
-        .......
-        #..#..#";
-
-        const SAMPLE_5: &str = "\
-        ..#....
-        ....#..
-        .#....#
-        ...#...
-        #....#.
-        ..#....
-        ....#..";
-
-        const SAMPLE_6: &str = "\
-        #.###
-        .##.#
-        ##.##
-        .#.#.
-        .##.#";
-
-        const SAMPLE_7: &str = "\
-        #######
-        #######
-        #######
-        #######
-        #######
-        #######
-        #######";
-
-        assert_eq!(part2(SAMPLE_0), 1);
-        assert_eq!(part2(SAMPLE_1), 1);
-        assert_eq!(part2(SAMPLE_2), 1);
-        assert_eq!(part2(SAMPLE_3), 1);
-        assert_eq!(part2(SAMPLE_4), 6);
-        assert_eq!(part2(SAMPLE_5), 6);
-        assert_eq!(part2(SAMPLE_6), 5);
-        assert_eq!(part2(SAMPLE_7), 196);
+    #[rstest]
+    #[case::axis_aligned(AXIS_ALIGNED, 1)]
+    #[case::rotated_1(ROTATED_1, 1)]
+    #[case::rotated_2(ROTATED_2, 1)]
+    #[case::rotated_3(ROTATED_3, 1)]
+    #[case::six_with_aligned_grid(SIX_WITH_ALIGNED_GRID, 6)]
+    #[case::six_rotated(SIX_ROTATED, 6)]
+    #[case::mixed(MIXED, 5)]
+    #[case::dense_7x7(DENSE_7X7, 196)]
+    fn part2_samples(#[case] input: &str, #[case] expected: usize) {
+        assert_eq!(part2(input), expected);
     }
 }

@@ -72,6 +72,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
     const SAMPLE: &str = "\
 57
@@ -97,13 +98,15 @@ mod tests {
 76
 ";
 
-    #[test]
-    fn part1_sample() {
-        assert_eq!(part1(SAMPLE), 186_276);
+    #[rstest]
+    #[case::sample(SAMPLE, 186_276)]
+    fn part1_samples(#[case] input: &str, #[case] expected: i64) {
+        assert_eq!(part1(input), expected);
     }
 
-    #[test]
-    fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 193_050);
+    #[rstest]
+    #[case::sample(SAMPLE, 193_050)]
+    fn part2_samples(#[case] input: &str, #[case] expected: i64) {
+        assert_eq!(part2(input), expected);
     }
 }
