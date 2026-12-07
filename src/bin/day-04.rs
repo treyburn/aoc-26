@@ -3,13 +3,7 @@ use std::env;
 
 const INPUT: &str = include_str!("../../inputs/day-04.txt");
 
-/// Parses one `i64` from each line in the given input.
-///
-/// Empty lines and invalid integers are not supported.
-///
-/// # Panics
-///
-/// Panics if a line cannot be parsed as an `i64`.
+/// Parses the inpuit into a nested vec of chars for each line
 fn parse(input: &str) -> Vec<Vec<char>> {
     input
         .trim()
@@ -19,61 +13,59 @@ fn parse(input: &str) -> Vec<Vec<char>> {
 }
 
 /// Solves the first part of the day-04 puzzle.
-fn part1(input: &str) -> i64 {
-    let _ = parse(input);
-    todo!()
+fn part1(input: &str) -> usize {
+    let lines = parse(input);
+    let mut total = 0usize;
+
+    for line in lines {
+        total += minimal_repeating_barcode(&line).len();
+    }
+
+    total
 }
 
 /// Solves the second part of the day-04 puzzle.
-fn part2(input: &str) -> i64 {
-    let _ = parse(input);
-    todo!()
+fn part2(input: &str) -> usize {
+    let lines = parse(input);
+    let combined: Vec<char> = lines.iter().flatten().copied().collect();
+    minimal_repeating_barcode(&combined).len()
 }
 
-fn parse_minimal_barcode(input: &Vec<char>) -> Vec<char> {
-    // seems like we need some kind of sliding window algo with a pointer
-    //      pointer A keeps track of where we are in the sliding window
-    //      pointer A will wrap back to the begininng when it hits the end of the sliding window
-    // basically - ptr begins position 0, array begins empty
-    // if empty - append
-    // if value from input == sliding_window[ptr]
-    //      increment ptr position
-    // else append the diff between enumerated idx and len of current window (because we must include everything behind it)
-    // i think we also need to cast UNKNOWNS into KNOWS when we travel over them
+/// finds the minimal repeating sequence where no characters collide
+fn minimal_repeating_barcode(input: &[char]) -> Vec<char> {
+    // an empty input is invalid
+    assert_ne!(input, []);
 
-    let mut ptr = 0usize;
-    let mut window: Vec<char> = Vec::with_capacity(input.len());
-    for (idx, &c) in input.iter().enumerate() {
-        // handle wrapping if ptr overflowed
-        if ptr >= window.len() {
-            ptr = 0;
+    // iterate over repeating periodic interval length - between 1 and the entire input
+    'repeating_period: for period in 1..=input.len() {
+        let mut slots: Vec<Option<char>> = vec![None; period];
+
+        for (idx, &c) in input.iter().enumerate() {
+            // leave any '?' slots as None to be claimed by a known char
+            if c == '?' {
+                continue;
+            }
+
+            // take the modulus of the enumerate idx to get our wrapping
+            // cursor position in the
+            let slot = &mut slots[idx % period];
+
+            match slot {
+                // an unclaimed slot (?) get's claimed on first visit by a known char
+                None => *slot = Some(c),
+                // continue if the slot values are the same
+                Some(existing) if *existing == c => {}
+                // remaining cases mean we have a collision of chars
+                // therefore we can rule out this repeating periodic interval and move on the next
+                Some(_) => continue 'repeating_period,
+            }
         }
 
-        // handle the initial case
-        if window.is_empty() {
-            window.push(c);
-            continue;
-        }
-
-        match window.get(ptr) {
-            Some('?') => {
-                window[ptr] = c;
-            }
-            Some(v) if *v == c => {
-                ptr += 1;
-            }
-            Some(_) if c == '?' => {
-                ptr += 1;
-            }
-            None => panic!("ptr overflowed"),
-            _ => {
-                let start = window.len();
-                window.extend_from_slice(&input[start..=idx]);
-            }
-        }
+        // replace any unclaimed `?` chars with `r` as a default for idempotency of tests
+        return slots.iter().map(|slot| slot.unwrap_or('r')).collect();
     }
 
-    window
+    unreachable!("we cannot reach this as the final period is the full full input")
 }
 
 /// Executes our puzzle cli.
@@ -105,26 +97,47 @@ mod tests {
     ???
     ";
 
+    const SCRAMBLED_2: &str = "\
+    rro??
+    ?g
+    ?g???
+    ??r?????
+    ??g?
+    ??
+    yy?v?o
+    ???v
+    b?g??
+    ?y??v?or
+    ????r?o
+    ??
+    ?????
+    ?r??v?r
+    ";
+
     #[rstest]
     #[case::scrambled(SCRAMBLED, 16)]
-    fn part1_samples(#[case] input: &str, #[case] expected: i64) {
+    fn part1_samples(#[case] input: &str, #[case] expected: usize) {
         assert_eq!(part1(input), expected);
     }
 
     #[rstest]
-    #[case::rgb(&vec!['r','g','b','r','g','b','r','g','b','r'], vec!['r','g','b'])]
-    #[case::rvr(&vec!['?','r','v'], vec!['v', 'r'])]
-    #[case::ovy(&vec!['o','?','?','v','?','?','?','y'], vec!['o','v','y','v','o'])]
-    #[case::bvbg(&vec!['?','?','b','g','?','v','?','?'], vec!['b','v','b','g'])]
-    #[case::all_b(&vec!['?','?','b','?','?','?','?','?'], vec!['b'])]
-    #[case::full_rand(&vec!['?','?','?'], vec!['r'])]
-    fn test_minimal_barcode(#[case] input: &Vec<char>, #[case] expected: Vec<char>) {
-        assert_eq!(parse_minimal_barcode(input), expected);
+    #[case::rgb(&['r','g','b','r','g','b','r','g','b','r'], vec!['r','g','b'])]
+    #[case::rvr(&['?','r','v'], vec!['v', 'r'])]
+    #[case::ovy(&['o','?','?','v','?','?','?','y'], vec!['o','r','y','v','r'])] // the example from AoC was misleading
+    #[case::bvbg(&['?','?','b','g','?','v','?','?'], vec!['r','v','b','g'])] // the example from AoC was misleading
+    #[case::all_b(&['?','?','b','?','?','?','?','?'], vec!['b'])]
+    #[case::full_rand(&['?','?','?'], vec!['r'])]
+    #[case::additional_grow_after_replace(&['?','r','g','?'], vec!['g','r'])]
+    #[case::additional_recheck_earlier_after_replace(&['r','g','?','?'], vec!['r','g'])]
+    #[case::additional_unknown_doesnt_eliminate_later_conflict(&['r','?','g',], vec!['r','r','g'])]
+    #[case::additional_unknown_determines_entire_cycle(&['r','?'], vec!['r'])]
+    fn test_minimal_barcode(#[case] input: &[char], #[case] expected: Vec<char>) {
+        assert_eq!(minimal_repeating_barcode(input), expected);
     }
 
     #[rstest]
-    #[case::scrabled(SCRAMBLED, 0)]
-    fn part2_samples(#[case] input: &str, #[case] expected: i64) {
+    #[case::scrabled(SCRAMBLED_2, 16)]
+    fn part2_samples(#[case] input: &str, #[case] expected: usize) {
         assert_eq!(part2(input), expected);
     }
 }
