@@ -88,7 +88,6 @@ impl FromStr for Action {
 /// Panics if a segment of string cannot be parsed as a `Action`.
 fn parse(input: &str) -> Vec<Action> {
     input
-        .trim()
         .split_whitespace()
         .map(|action| Action::from_str(action).expect("invalid action"))
         .collect()
