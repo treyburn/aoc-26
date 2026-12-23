@@ -263,26 +263,26 @@ impl Graph {
         let corners = self.peek_leaf_nodes();
         assert_eq!(corners.len(), 4);
 
-        let a = corners.first().unwrap().to_owned();
-        let da = self.distances(a);
+        let corner_a = corners.first().unwrap().to_owned();
+        let da = self.distances(corner_a);
         let max_dist = da.values().max().unwrap();
-        let n = (max_dist / 2) + 1;
+        let side_length = max_dist / 2;
 
         let next_corners: Vec<usize> = da
             .into_iter()
             .filter_map(|x| {
-                if let Some(_) = corners.get(&x.0) {
-                    if x.1 == (n - 1) { Some(x.0) } else { None }
+                if corners.contains(&x.0) {
+                    if x.1 == side_length { Some(x.0) } else { None }
                 } else {
                     None
                 }
             })
             .collect();
         assert_eq!(next_corners.len(), 2);
-        let b = next_corners.first().unwrap().to_owned();
-        let c = next_corners.last().unwrap().to_owned();
+        let corner_b = next_corners.first().unwrap().to_owned();
+        let corner_c = next_corners.last().unwrap().to_owned();
 
-        self.coordinates_from_reference(a, b, c, n)
+        self.coordinates_from_reference(corner_a, corner_b, corner_c, side_length)
     }
 
     fn coordinates_from_reference(
@@ -297,7 +297,7 @@ impl Graph {
         let da = self.distances(a);
         let db = self.distances(b);
         let dc = self.distances(c);
-        let n = (side_len - 1) as i64;
+        let n = side_len as i64;
 
         let mut result = BTreeMap::new();
 
@@ -367,8 +367,7 @@ fn absolute_position(
 
     let transformed = transform(relative);
 
-    let absolute = apply_movement(anchors.target_1, transformed);
-    absolute
+    apply_movement(anchors.target_1, transformed)
 }
 
 fn build_graph(input: &str) -> Graph {
@@ -379,7 +378,7 @@ fn build_graph(input: &str) -> Graph {
     let parsed = parse(input);
 
     // populate our graph with the nodes and edges
-    for (node, edges) in parsed.into_iter() {
+    for (node, edges) in parsed {
         g.add_node(node);
         for e in edges {
             // ensure each each has a node
