@@ -354,24 +354,28 @@ fn find_transform(
         // Reflections
         |(x, y)| (-x, y),  // reflect across Y axis
         |(x, y)| (x, -y),  // reflect across X axis
-        |(x, y)| (y, x),   // relfect across quadrent
-        |(x, y)| (-y, -x), // reflect to opposite quadrent
+        |(x, y)| (y, x),   // relfect across current quadrent
+        |(x, y)| (-y, -x), // reflect into opposite quadrent
     ];
 
+    // check every transformation
     for transformation in candidates {
-        if (transformation(displacement(
-            original.get(&2).unwrap().to_owned(),
-            original.get(&1).unwrap().to_owned(),
-        )) == displacement(anchors.target_2, anchors.target_1))
-            && (transformation(displacement(
-                original.get(&3).unwrap().to_owned(),
-                original.get(&1).unwrap().to_owned(),
-            )) == displacement(anchors.target_3, anchors.target_1))
+        // only accept when:
+        // 1. the transformation's resulting displacement once applied to the relative displacement of 2 -> 1
+        //     is equal to the absolute displacement anchor target 2 -> anchor target 1
+        // and
+        // 2. the transformation's resulting displacement once applied to the relative displacement of 3 -> 1
+        //     is also equal to the absolute displacement anchor target 3 -> anchor target 1
+        if (transformation(displacement(original[&2], original[&1]))
+            == displacement(anchors.target_2, anchors.target_1))
+            && (transformation(displacement(original[&3], original[&1]))
+                == displacement(anchors.target_3, anchors.target_1))
         {
             return Ok(transformation);
         }
     }
 
+    // otherwise our anchor values were invalid
     Err(format!("No transformation can satisfy {anchors:?}"))
 }
 
